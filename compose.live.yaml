@@ -1,0 +1,26 @@
+name: atelier-pdf-live
+services:
+  atelier:
+    environment:
+      ATELIER_ALLOWED_HOSTS: "${ATELIER_DOMAIN:?Setează ATELIER_DOMAIN în fișierul de configurare}"
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      atelier:
+        condition: service_healthy
+    environment:
+      ATELIER_DOMAIN: "${ATELIER_DOMAIN:?Setează ATELIER_DOMAIN în fișierul de configurare}"
+      ATELIER_USER: "${ATELIER_USER:?Setează ATELIER_USER în fișierul de configurare}"
+      ATELIER_PASSWORD_HASH: "${ATELIER_PASSWORD_HASH:?Setează ATELIER_PASSWORD_HASH în fișierul de configurare}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

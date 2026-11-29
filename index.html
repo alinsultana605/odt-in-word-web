@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Unelte locale pentru PDF, documente Office și imagini.">
+<title>Atelier PDF</title>
+<style>
+  :root {
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #1e243c;
+    background: #f4f3f9;
+    --brand: #462fb0;
+    --brand-dark: #332083;
+    --muted: #58617e;
+    --border: #dcd9ea;
+    --subtle: #f2effb;
+    --paper: #fff;
+  }
+  * { box-sizing: border-box; }
+  body, h1, h2, p { margin: 0; }
+  button, input, select { font: inherit; }
+  button, select { cursor: pointer; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid #6e55d7; outline-offset: 3px; }
+  .layout { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+  .sidebar { background: #fff; border-right: 1px solid var(--border); padding: 24px 15px; }
+  .marca { display: flex; align-items: center; gap: 10px; padding: 0 9px; font-size: 1.16rem; font-weight: 800; letter-spacing: -.025em; }
+  .monograma { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: #fff; background: #342482; font-size: .69rem; letter-spacing: .05em; }
+  nav { margin-top: 32px; display: grid; gap: 4px; }
+  .nav-label { padding: 13px 10px 5px; font-size: .76rem; color: var(--muted); font-weight: 650; }
+  .nav-button { width: 100%; border: 0; text-align: left; border-radius: 9px; padding: 9px 10px; background: transparent; color: #30374f; font-size: .89rem; font-weight: 580; }
+  .nav-button:hover { background: #f7f5fc; }
+  .nav-button[aria-current="true"] { background: #ece6ff; color: var(--brand-dark); font-weight: 760; }
+  main { width: min(100%, 1010px); margin: 0 auto; padding: clamp(1.15rem, 5vw, 3.4rem); }
+  .hero { background: #29216b; background-image: radial-gradient(ellipse at 100% 0%, #4c3ca1, transparent 58%); color: white; padding: clamp(1.3rem, 4vw, 2.55rem); border-radius: 22px; margin-bottom: 1.05rem; }
+  h1 { font-size: clamp(1.95rem, 5vw, 3.35rem); line-height: 1.05; letter-spacing: -.065em; text-wrap: balance; }
+  .hero p { margin-top: .65rem; color: #e3ddfc; line-height: 1.55; }
+  .scurtaturi { margin-bottom: 1.05rem; }
+  .scurtaturi h2 { margin-bottom: .55rem; }
+  .perechi { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .pereche { border: 1px solid var(--border); border-radius: 8px; padding: .43rem .64rem; background: white; color: #3f346d; font-size: .82rem; font-weight: 650; }
+  .pereche:hover, .pereche[aria-pressed="true"] { border-color: #9d87d9; background: #eae2fc; color: var(--brand-dark); }
+  .panou { background: var(--paper); border: 1px solid var(--border); border-radius: 19px; padding: clamp(.7rem, 2vw, 1.1rem); }
+  .zona { text-align: center; border: 1.5px dashed #a79acb; background: #faf9ff; border-radius: 13px; padding: clamp(1.35rem, 4vw, 2.2rem) .7rem; cursor: pointer; }
+  .zona:hover, .zona.activ { border-color: var(--brand); background: #f0ebfc; }
+  .upload-symbol { margin: 0 auto .7rem; background: #ede7fd; border-radius: 13px; color: var(--brand); display: grid; place-items: center; width: 47px; height: 47px; font-size: 1.62rem; font-weight: 650; }
+  h2 { font-size: 1.07rem; }
+  .limita { font-size: .84rem; color: var(--muted); margin: .3rem 0 .75rem; }
+  .buton { display: inline-block; border: 1px solid transparent; background: var(--brand); color: #fff; border-radius: 9px; padding: .58rem .78rem; text-decoration: none; font-size: .86rem; font-weight: 690; }
+  .buton:hover { background: var(--brand-dark); }
+  .buton:disabled, .mini:disabled { opacity: .48; cursor: default; }
+  .buton.secundar { background: var(--subtle); color: var(--brand-dark); }
+  .buton.secundar:hover { background: #e6defb; }
+  .lista { list-style: none; padding: 0; margin: 0; }
+  .lista:not(:empty) { margin-top: .55rem; }
+  .rand { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; padding: .68rem .28rem; border-bottom: 1px solid #edeaf4; }
+  .detalii { min-width: 0; flex: 1 1 12rem; }
+  .nume { font-size: .88rem; font-weight: 650; overflow-wrap: anywhere; }
+  .stare, .info { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+  .stare:not(:empty) { padding-top: .18rem; }
+  .eroare { color: #a02c41; }
+  .camp { display: grid; gap: .3rem; min-width: 0; font-size: .79rem; color: var(--muted); }
+  input:not([type=file]), select { width: 100%; min-width: 0; border-radius: 8px; border: 1px solid #bfb5df; background: white; color: #272641; padding: .45rem .55rem; font-size: .88rem; }
+  .setari { display: flex; flex-wrap: wrap; gap: .75rem; margin: .8rem 0 0; }
+  .setari .camp { flex: 1 1 14rem; }
+  .actiuni { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .5rem; padding-top: .8rem; }
+  .actiuni .stare { flex: 1 1 10rem; }
+  .mini { border: 1px solid var(--border); border-radius: 7px; min-width: 32px; min-height: 32px; background: white; color: #41346f; }
+  .mini:hover { background: var(--subtle); }
+  footer { color: var(--muted); font-size: .81rem; padding: .85rem .18rem; }
+  @media (max-width: 730px) {
+    .layout { display: block; }
+    .sidebar { border-right: 0; border-bottom: 1px solid var(--border); padding: .7rem .85rem; }
+    nav { margin-top: .55rem; display: flex; gap: .15rem; overflow: auto; padding: 2px; scrollbar-width: thin; }
+    .nav-button { width: auto; white-space: nowrap; }
+    .nav-label { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="marca"><span class="monograma" aria-hidden="true">PDF</span> Atelier PDF</div>
+    <nav aria-label="Unelte pentru fișiere" id="navigare">
+      <button type="button" class="nav-button" data-mod="convertor" aria-current="true">Convertește fișiere</button>
+      <p class="nav-label" id="eticheta-unelte">Unelte PDF</p>
+    </nav>
+  </aside>
+  <main>
+    <header class="hero">
+      <h1 id="titlu">Convertește fișiere</h1>
+      <p id="descriere">Alege formatul pentru fiecare document, prezentare, foaie de calcul sau imagine.</p>
+    </header>
+    <section id="scurtaturi" class="panou scurtaturi" aria-labelledby="titlu-scurtaturi" hidden>
+      <h2 id="titlu-scurtaturi">Conversii rapide</h2>
+      <div id="perechi" class="perechi" role="group" aria-label="Combinații de formate"></div>
+    </section>
+    <section class="panou" aria-labelledby="titlu-zona">
+      <div class="zona" id="zona">
+        <div class="upload-symbol" aria-hidden="true">↑</div>
+        <h2 id="titlu-zona">Trage fișierele aici</h2>
+        <p class="limita" id="limita">Maximum 50 MB per fișier</p>
+        <button class="buton secundar" type="button" id="alege" aria-describedby="limita">Alege fișiere</button>
+        <input type="file" id="intrare" multiple hidden>
+      </div>
+      <ul id="lista" class="lista" aria-label="Fișiere selectate"></ul>
+      <div id="setari" class="setari" hidden></div>
+      <div class="actiuni" id="actiuni">
+        <p id="mesaj" class="stare" role="status">Se încarcă formatele…</p>
+        <button type="button" class="buton" id="porneste" hidden>Convertește</button>
+      </div>
+    </section>
+    <footer id="loc-procesare">Fișierele sunt procesate local, pe computerul tău.</footer>
+  </main>
+</div>
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const nav = $('#navigare');
+  const zona = $('#zona');
+  const intrare = $('#intrare');
+  const lista = $('#lista');
+  const setari = $('#setari');
+  const porneste = $('#porneste');
+  const mesaj = $('#mesaj');
+  const perechi = $('#perechi');
+  const denumiri = {
+    docx: 'Word (.docx)', pdf: 'PDF (.pdf)', pptx: 'PowerPoint (.pptx)',
+    xlsx: 'Excel (.xlsx)', odt: 'OpenDocument Text (.odt)', txt: 'Text simplu (.txt)',
+    odp: 'OpenDocument Prezentare (.odp)', ods: 'OpenDocument Foaie de calcul (.ods)',
+    jpg: 'JPEG (.jpg)', png: 'PNG (.png)', webp: 'WebP (.webp)',
+    rtf: 'Rich Text (.rtf)',
+  };
+  const word = ['doc', 'docx'];
+  const excel = ['xls', 'xlsx'];
+  const powerpoint = ['ppt', 'pptx'];
+  const sugestii = [
+    ['ODT → Word', ['odt'], 'docx'], ['ODT → PDF', ['odt'], 'pdf'],
+    ['ODT → PowerPoint', ['odt'], 'pptx'], ['Word → PDF', word, 'pdf'],
+    ['Word → PowerPoint', word, 'pptx'], ['Word → ODT', word, 'odt'],
+    ['Word → RTF', word, 'rtf'], ['PDF → Word', ['pdf'], 'docx'],
+    ['PDF → Excel', ['pdf'], 'xlsx'], ['PDF → PowerPoint', ['pdf'], 'pptx'],
+    ['PDF → JPG', ['pdf'], 'jpg'], ['PowerPoint → PDF', powerpoint, 'pdf'],
+    ['Excel → PDF', excel, 'pdf'], ['CSV → Excel', ['csv'], 'xlsx'],
+    ['Imagini → PDF', ['jpeg', 'jpg', 'png', 'tif', 'tiff', 'bmp', 'webp'], 'pdf'],
+  ];
+  const conversie = 'convertor';
+  const antete = {'Content-Type': 'application/octet-stream', 'X-ODT-Converter': '1'};
+  const mb = 1024 * 1024;
+  let date;
+  let mod = conversie;
+  let randuri = [];
+  let blocat = false;
+  let ultimulRezultat;
+  let scurtatura;
+
+  function nod(tag, text, clasa) {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (clasa) element.className = clasa;
+    return element;
+  }
+
+  function stare(element, text, eroare = false) {
+    element.textContent = text;
+    element.classList.toggle('eroare', eroare);
+  }
+
+  function curataLink(link) {
+    if (!link) return;
+    URL.revokeObjectURL(link.href);
+    link.remove();
+  }
+
+  function navSelect(nou) {
+    if (!date || blocat || nou === mod) return;
+    for (const rand of randuri) curataLink(rand.link);
+    randuri = [];
+    lista.replaceChildren();
+    reseteazaRezultatul();
+    mod = nou;
+    aplicaMod();
+    document.querySelector('#titlu').focus();
+  }
+
+  function camp(id, text, tip = 'text', placeholder = '') {
+    const eticheta = nod('label', text, 'camp');
+    const control = nod('input');
+    control.type = tip;
+    control.id = id;
+    control.placeholder = placeholder;
+    control.maxLength = tip === 'password' ? 127 : 1000;
+    control.autocomplete = 'off';
+    eticheta.append(control);
+    return eticheta;
+  }
+
+  function aplicaMod() {
+    nav.querySelectorAll('button').forEach((buton) => {
+      if (buton.dataset.mod === mod) buton.setAttribute('aria-current', 'true');
+      else buton.removeAttribute('aria-current');
+    });
+    const unealta = date.unelte[mod];
+    $('#titlu').textContent = unealta?.titlu ?? 'Convertește fișiere';
+    $('#titlu').tabIndex = -1;
+    $('#descriere').textContent = unealta?.subtitlu ?? 'Alege formatul pentru fiecare document, prezentare, foaie de calcul sau imagine.';
+    $('#scurtaturi').hidden = mod !== conversie;
+    actualizeazaFormate();
+    intrare.multiple = mod === conversie || (unealta?.max ?? 1) > 1;
+    $('#titlu-zona').textContent = intrare.multiple ? 'Trage fișierele aici' : 'Trage fișierul aici';
+    setari.replaceChildren();
+    const tip = unealta?.camp;
+    if (tip === 'pagini' || tip === 'rotire') {
+      setari.append(camp('pagini', tip === 'rotire' ? 'Pagini de rotit (opțional)' : 'Pagini în ordinea dorită', 'text', '3, 1-2'));
+    }
+    if (tip === 'rotire') {
+      const eticheta = nod('label', 'Rotește spre dreapta', 'camp');
+      const unghi = nod('select');
+      unghi.id = 'grade';
+      for (const grade of [90, 180, 270]) unghi.add(new Option(grade + '°', grade));
+      eticheta.append(unghi);
+      setari.append(eticheta);
+    }
+    if (tip === 'parola') setari.append(camp('parola', 'Parola PDF', 'password'));
+    setari.hidden = !setari.childElementCount;
+    porneste.textContent = unealta?.titlu ?? 'Convertește fișierele';
+    porneste.hidden = false;
+    stare(mesaj, '');
+    actualizeazaButon();
+  }
+
+  function actualizeazaFormate() {
+    const extensii = mod === conversie ? scurtatura?.[1] ?? Object.keys(date.formate)
+      : mod === 'imagini' ? date.imagini : ['pdf'];
+    intrare.accept = extensii.map((ext) => '.' + ext).join(',');
+    $('#limita').textContent = mod === conversie
+      ? (scurtatura ? scurtatura[0] + ' · ' : '') + 'Maximum ' + date.formateMaxMB + ' MB per fișier'
+      : mod === 'imagini' ? 'JPEG, PNG, WebP, BMP, TIFF · până la 20 de fișiere'
+      : date.unelte[mod].max ? 'PDF · până la 20 de fișiere' : 'Un fișier PDF · până la 50 MB';
+  }
+
+  function esteIndisponibila(info) {
+    return !info || ((info.pagini || info.poppler) && !date.poppler);
+  }
+
+  function adaugaScurtaturi() {
+    const lista = [null];
+    for (const [nume, extensii, tinta] of sugestii) {
+      const acceptate = extensii.filter((ext) => !esteIndisponibila(date.formate[ext]?.[tinta]));
+      if (acceptate.length) lista.push([nume, acceptate, tinta]);
+    }
+    for (const pereche of lista) {
+      const buton = nod('button', pereche?.[0] ?? 'Alegere per fișier', 'pereche');
+      buton.type = 'button';
+      buton.setAttribute('aria-pressed', String(!pereche));
+      buton.addEventListener('click', () => {
+        if (blocat) return;
+        scurtatura = pereche;
+        for (const element of perechi.children) element.setAttribute('aria-pressed', String(element === buton));
+        actualizeazaFormate();
+        stare(mesaj, '');
+        for (const rand of randuri) {
+          if (rand.link || !pereche || !pereche[1].includes(rand.ext)) continue;
+          rand.select.value = pereche[2];
+          arataOptiunea(rand);
+        }
+        actualizeazaButon();
+      });
+      perechi.append(buton);
+    }
+  }
+
+  function actualizeazaButon() {
+    const unealta = date?.unelte[mod];
+    const disponibile = mod === conversie
+      ? randuri.some((rand) => rand.select && !rand.link && !rand.select.selectedOptions[0].disabled)
+      : randuri.length >= (unealta?.min ?? 1);
+    porneste.disabled = blocat || !disponibile;
+  }
+
+  function reseteazaRezultatul() {
+    curataLink(ultimulRezultat);
+    ultimulRezultat = null;
+    stare(mesaj, '');
+  }
+
+  function butonMic(simbol, text, actiune) {
+    const buton = nod('button', simbol, 'mini');
+    buton.type = 'button';
+    buton.title = text;
+    buton.setAttribute('aria-label', text);
+    buton.addEventListener('click', actiune);
+    return buton;
+  }
+
+  function rearanjeaza(rand, offset) {
+    if (blocat) return;
+    const index = randuri.indexOf(rand);
+    const tinta = index + offset;
+    if (tinta < 0 || tinta >= randuri.length) return;
+    [randuri[index], randuri[tinta]] = [randuri[tinta], randuri[index]];
+    lista.append(...randuri.map((item) => item.element));
+    reseteazaRezultatul();
+  }
+
+  function elimina(rand) {
+    if (blocat) return;
+    curataLink(rand.link);
+    randuri = randuri.filter((item) => item !== rand);
+    rand.element.remove();
+    reseteazaRezultatul();
+    actualizeazaButon();
+  }
+
+  function adauga(fisiere) {
+    if (!date || blocat) return;
+    reseteazaRezultatul();
+    const unealta = date.unelte[mod];
+    const max = unealta?.max ?? 1;
+    for (const fisier of fisiere) {
+      const ext = fisier.name.match(/\.([a-z0-9]+)$/i)?.[1].toLowerCase();
+      const formate = Object.hasOwn(date.formate, ext) ? date.formate[ext] : null;
+      const valid = mod === conversie ? formate && (!scurtatura || scurtatura[1].includes(ext))
+        : mod === 'imagini' ? date.imagini.includes(ext) : ext === 'pdf';
+      const total = mod === conversie ? 0 : randuri.reduce((suma, rand) => suma + rand.fisier.size, 0);
+      const motiv = !valid ? (mod === conversie && scurtatura && formate
+        ? 'Alege o altă combinație sau revino la Alegere per fișier.'
+        : 'Formatul nu este disponibil aici.')
+        : !fisier.size ? 'Fișierul este gol.'
+        : fisier.size > date.formateMaxMB * mb ? 'Fișierul depășește ' + date.formateMaxMB + ' MB.'
+        : unealta && randuri.length >= max ? 'Ai atins numărul maxim de fișiere.'
+        : unealta && total + fisier.size > date.lotMaxMB * mb ? 'Lotul depășește ' + date.lotMaxMB + ' MB.' : '';
+      if (motiv) {
+        stare(mesaj, fisier.name + ' · ' + motiv, true);
+        continue;
+      }
+      const element = nod('li', '', 'rand');
+      const detalii = nod('div', '', 'detalii');
+      const status = nod('p', '', 'stare');
+      status.setAttribute('role', 'status');
+      detalii.append(nod('p', fisier.name, 'nume'), status);
+      element.append(detalii);
+      const rand = {fisier, ext, element, status};
+      if (mod === conversie) {
+        const label = nod('label', 'Format de ieșire', 'camp');
+        const select = nod('select');
+        select.setAttribute('aria-label', 'Format de ieșire pentru ' + fisier.name);
+        for (const [tinta, info] of Object.entries(formate)) {
+          const restrans = esteIndisponibila(info);
+          const optiune = new Option(denumiri[tinta] + (restrans ? ' · necesită Poppler' : ''), tinta);
+          optiune.disabled = restrans;
+          select.add(optiune);
+        }
+        const implicit = scurtatura?.[2] ?? (['odt', 'doc', 'rtf'].includes(ext) ? 'docx' : 'pdf');
+        select.value = [...select.options].find((o) => o.value === implicit && !o.disabled)?.value
+          ?? [...select.options].find((o) => !o.disabled)?.value ?? select.options[0].value;
+        rand.select = select;
+        rand.formate = formate;
+        select.addEventListener('change', () => {
+          curataLink(rand.link);
+          rand.link = null;
+          arataOptiunea(rand);
+          actualizeazaButon();
+        });
+        arataOptiunea(rand);
+        label.append(select);
+        element.append(label);
+      } else if (max > 1) {
+        element.append(
+          butonMic('↑', 'Mută mai sus: ' + fisier.name, () => rearanjeaza(rand, -1)),
+          butonMic('↓', 'Mută mai jos: ' + fisier.name, () => rearanjeaza(rand, 1)),
+        );
+      }
+      element.append(butonMic('×', 'Elimină ' + fisier.name, () => elimina(rand)));
+      randuri.push(rand);
+      lista.append(element);
+    }
+    actualizeazaButon();
+  }
+
+  function arataOptiunea(rand) {
+    const optiune = rand.formate[rand.select.value];
+    if (rand.select.selectedOptions[0].disabled) stare(rand.status, 'Instalează Poppler pentru această conversie.', true);
+    else stare(rand.status, optiune.pagini ? 'O imagine pe fiecare slide · maximum 100 de pagini.' : optiune.nota ?? '');
+  }
+
+  function blocheaza(activ) {
+    blocat = activ;
+    for (const control of document.querySelectorAll('nav button, .pereche, .zona button, .lista button, .lista select, .setari input, .setari select')) {
+      control.disabled = activ;
+    }
+    actualizeazaButon();
+  }
+
+  async function trimite(adresa, body, suplimentare = {}) {
+    const raspuns = await fetch(adresa, {method: 'POST', headers: {...antete, ...suplimentare}, body})
+      .catch(() => { throw new Error('Conexiunea cu aplicația locală s-a întrerupt.'); });
+    if (!raspuns.ok) throw new Error(await raspuns.text());
+    const extensie = raspuns.headers.get('Content-Disposition')?.match(/\.([a-z0-9]+)"$/i)?.[1];
+    if (!extensie) throw new Error('Aplicația nu a primit un fișier pentru descărcare.');
+    return {extensie, blob: await raspuns.blob()};
+  }
+
+  function linkDescarcare({extensie, blob}, nume) {
+    const link = nod('a', 'Descarcă ' + extensie.toUpperCase(), 'buton secundar');
+    link.download = nume + '.' + extensie;
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute('aria-label', 'Descarcă ' + link.download);
+    return link;
+  }
+
+  async function ruleazaConversii() {
+    const lot = randuri.filter((rand) => rand.select && !rand.link && !rand.select.selectedOptions[0].disabled);
+    lot.forEach((rand) => stare(rand.status, 'În așteptare…'));
+    for (const rand of lot) {
+      try {
+        stare(rand.status, 'Se convertește…');
+        const parametri = new URLSearchParams({sursa: rand.ext, tinta: rand.select.value});
+        const rezultat = await trimite('/converteste?' + parametri, rand.fisier);
+        rand.link = linkDescarcare(rezultat, rand.fisier.name.replace(/\.[^.]+$/, ''));
+        rand.element.append(rand.link);
+        stare(rand.status, 'Gata de descărcare.');
+      } catch (eroare) {
+        stare(rand.status, eroare.message, true);
+      }
+    }
+  }
+
+  async function ruleazaUnealta() {
+    reseteazaRezultatul();
+    const optiuni = {
+      pagini: $('#pagini')?.value.trim() ?? '',
+      grade: Number($('#grade')?.value ?? 0),
+      parola: $('#parola')?.value,
+    };
+    if (mod === 'extrage' && !optiuni.pagini) throw new Error('Scrie ce pagini vrei să păstrezi.');
+    if (mod === 'protejeaza' && !optiuni.parola?.trim()) throw new Error('Introdu o parolă.');
+    const json = JSON.stringify({optiuni, fisiere: randuri.map((rand) => ({ext: rand.ext, marime: rand.fisier.size}))});
+    const manifest = new TextEncoder().encode(json);
+    const payload = new Blob([manifest, ...randuri.map((rand) => rand.fisier)]);
+    stare(mesaj, 'Se procesează…');
+    const rezultat = await trimite('/operatie?tip=' + mod, payload, {'X-Manifest-Bytes': String(manifest.byteLength)});
+    const baza = randuri.length === 1 ? randuri[0].fisier.name.replace(/\.[^.]+$/, '') + '-' + mod : mod;
+    ultimulRezultat = linkDescarcare(rezultat, baza);
+    porneste.before(ultimulRezultat);
+    const initial = randuri[0]?.fisier.size;
+    stare(mesaj, mod === 'comprima' && rezultat.blob.size >= initial
+      ? 'Documentul avea deja o dimensiune optimizată.'
+      : 'Gata de descărcare.');
+  }
+
+  porneste.addEventListener('click', async () => {
+    blocheaza(true);
+    try {
+      if (mod === conversie) await ruleazaConversii();
+      else await ruleazaUnealta();
+    } catch (eroare) {
+      stare(mesaj, eroare.message, true);
+    } finally {
+      blocheaza(false);
+    }
+  });
+
+  zona.addEventListener('click', (event) => {
+    if (!blocat && date && event.target !== intrare) intrare.click();
+  });
+  intrare.addEventListener('change', () => {
+    adauga(intrare.files);
+    intrare.value = '';
+  });
+  for (const tip of ['dragenter', 'dragover', 'drop']) {
+    window.addEventListener(tip, (event) => {
+      if (Array.from(event.dataTransfer.types).includes('Files')) event.preventDefault();
+    });
+  }
+  zona.addEventListener('dragover', (event) => {
+    if (!blocat && Array.from(event.dataTransfer.types).includes('Files')) {
+      zona.classList.add('activ');
+      event.dataTransfer.dropEffect = 'copy';
+    }
+  });
+  zona.addEventListener('dragleave', (event) => {
+    if (!zona.contains(event.relatedTarget)) zona.classList.remove('activ');
+  });
+  zona.addEventListener('drop', (event) => {
+    event.preventDefault();
+    zona.classList.remove('activ');
+    adauga(event.dataTransfer.files);
+  });
+  setari.addEventListener('input', reseteazaRezultatul);
+  nav.addEventListener('click', (event) => {
+    const nou = event.target.closest('button[data-mod]')?.dataset.mod;
+    if (nou) navSelect(nou);
+  });
+  (async () => {
+    try {
+      const raspuns = await fetch('/formate');
+      if (!raspuns.ok) throw new Error();
+      date = await raspuns.json();
+      if (date.modServer) $('#loc-procesare').textContent = 'Fișierele sunt procesate temporar pe serverul aplicației.';
+      for (const [cod, unealta] of Object.entries(date.unelte)) {
+        const buton = nod('button', unealta.titlu, 'nav-button');
+        buton.type = 'button';
+        buton.dataset.mod = cod;
+        nav.append(buton);
+      }
+      adaugaScurtaturi();
+      aplicaMod();
+    } catch {
+      stare(mesaj, 'Aplicația locală nu a răspuns. Repornește serverul și reîncarcă pagina.', true);
+    }
+  })();
+</script>
+</body>
+</html>

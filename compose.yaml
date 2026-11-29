@@ -1,0 +1,24 @@
+name: atelier-pdf
+services:
+  atelier:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      ATELIER_CONVERSII_SIMULTANE: "${ATELIER_CONVERSII_SIMULTANE:-2}"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=768m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cpus: 2
+    mem_limit: 2g
+    pids_limit: 192
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8080/sanatate', timeout=3).read() == b'ok'"]
+      interval: 20s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

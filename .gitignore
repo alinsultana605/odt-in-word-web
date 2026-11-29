@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.live.example
+.idea/
+.DS_Store
+__pycache__/
+.venv/
